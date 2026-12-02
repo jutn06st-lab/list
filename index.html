@@ -830,6 +830,13 @@ function nxBody(r){const X=NX;let o='';
   if(X.l){const L2=nxLinks(i);L2.forEach((l,j)=>{o+=`  - [${nxLn(i,l,j,L2.length).replace(/[\[\]]/g,'')}](${l.u})\n`})}
   if(X.k)nxKs(i).forEach(t=>{o+=`  - ${t}\n`})});
  return o+'\n'}
+function nxBodyT(r){const X=NX;let o='';
+ r.forEach(i=>{const cast=X.p&&i.w.length?'（'+wSort(i.w).join('、')+'）':'',meta=[X.q&&i.q?'画質:'+i.q:'',X.rc&&i.r?'比率:'+ratF(i.r):'',X.o&&i.o?i.o+(i.m?'（'+i.m+'）':''):''].filter(Boolean).join(' ／ '),ttl=`${i.t}${cast}${meta?'　'+meta:''}`,inn=[],ks=nxKs(i),L2=X.l?nxLinks(i):[];
+  if(X.n){const m=nxCl(i.n);if(m)inn.push('メモ：'+m+'\n')}
+  L2.forEach((l,j)=>inn.push(`[${nxLn(i,l,j,L2.length).replace(/[\[\]]/g,'')}](${l.u})\n`));
+  if(ks.length)inn.push(`<details>\n<summary>収録内容（${ks.length}）</summary>\n\n`+ks.map(t=>`- ${t}`).join('\n')+'\n\n</details>\n');
+  o+=inn.length?`<details>\n<summary>${ttl}</summary>\n\n`+inn.join('\n')+'\n</details>\n\n':`- ${ttl}\n\n`});
+ return o}
 function nxGroups(){const{A,gs}=nxData(),G=[],nw=A.filter(i=>/^【NEW】/.test(String(i.n||'')));if(nw.length)G.push(['New',nw]);gs.forEach(g=>{const r=A.filter(i=>gOf(i).includes(g));if(r.length)G.push([g,r])});return{A,G}}
 const nxDt=()=>{const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
 const nxFn=g=>String(g).replace(/[\\\/:*?"<>|]/g,'_');
@@ -918,7 +925,7 @@ function nxTop(){const{A,G}=nxGroups(),E=nxExtra();return`# 所持リスト\n\n�
 function nxMd(){const{A,G}=nxGroups(),X=NX.x;let o=`# 所持リスト\n\n全${A.length}件 ／ ${nxDt()} 時点\n`+(rcLeg()?'\n'+rcLeg():'');
  if(X){if((D.notice||'').trim())o+='\n## お知らせ\n\n'+nxPr(D.notice)+'\n';
   const mu=(D.pages.must||'').trim(),nt=D.notes||[];if(mu||nt.length){o+='\n## 必読\n\n'+(mu?nxPr(mu)+'\n\n':'');nt.forEach(n=>o+=nxNoteMd(n,3))}}
- G.filter(x=>x[0]!='New').forEach(([g,r])=>{o+=NX.tg?`\n<details>\n<summary>${g}（${r.length}）</summary>\n\n`+nxBody(r)+'\n</details>\n':`\n## ${g}（${r.length}）\n\n`+nxBody(r)});
+ G.filter(x=>x[0]!='New').forEach(([g,r])=>{o+=NX.tg?`\n<details>\n<summary>${g}（${r.length}）</summary>\n\n`+nxBodyT(r)+'</details>\n':`\n## ${g}（${r.length}）\n\n`+nxBody(r)});
  if(X){const W=D.items.filter(i=>i.l=='want');if(W.length){o+=`\n## ${LISTS.want.n}（${W.length}）\n\n`+W.map(i=>`- ${i.t}${NX.p&&i.w.length?'（'+wSort(i.w).join('、')+'）':''}`).join('\n')+'\n';}
   const tm=(D.pages.terms||'').trim();if(tm)o+='\n## 利用上の注意\n\n'+nxPr(tm)+'\n'}
  return o}
@@ -939,7 +946,7 @@ async function nxCopyT(t){let ok=await nxWrite(t);if(!ok){const el=$('#nxo');if(
 function nxSheet(){const ck=(k,t)=>`<label style="display:flex;align-items:center;gap:8px;margin:6px 0;color:inherit;font-size:14px"><input type="checkbox" data-nx="${k}" ${NX[k]?'checked':''} style="width:auto;min-height:0"> ${t}</label>`;
  sheet(`${xbtn()}<h2>Notionにまとめる</h2><p class="hint" style="line-height:1.8"><b>スマホで別ページにしたい</b>：「ジャンルごとに1つずつコピー」を選び、まずトップの内容をNotionに貼り、その中で「/ページ」で子ページを作って名前を付け、下の一覧から該当ジャンルの「コピー」→ 子ページに貼り付けます。<br><b>1ページにまとめる</b>：「1ページに貼り付け」を選んで「コピー」→ Notionの新しいページに貼り付けると、お知らせ・必読・ジャンルごとの一覧が見出し付きでまとまります。<br><b>PC</b>：「ジャンルごとのページ（ZIP）」を保存し、Notionの「設定 → インポート → テキスト＆Markdown」で選ぶと、ジャンルごとに別ページになります（スマホのアプリではZIPを取り込めません）。<br><b>CSV</b>：Notionの「インポート → CSV」でデータベースになります。</p>
  <div class="row"><button data-nxf="md" class="${NX.f=='md'?'on':''}">1ページに貼り付け（スマホ向け）</button><button data-nxf="each" class="${NX.f=='each'?'on':''}">ジャンルごとに1つずつコピー（スマホ向け）</button><button data-nxf="zip" class="${NX.f=='zip'?'on':''}">ジャンルごとのページ（ZIP・PC向け）</button><button data-nxf="csv" class="${NX.f=='csv'?'on':''}">CSV（データベース）</button></div>
- ${ck('x','お知らせ・利用上の注意もページにする（ZIPのみ）')}${ck('p','出演者')}${ck('q','画質')}${ck('n','メモ')}${ck('k','収録内容（作品の下にぶら下げて表示）')}${ck('l','共有リンク（Notionを他人に共有する場合は注意）')}${ck('ln','リンクがある作品だけにする')}${ck('tg','ジャンルごとにトグルでまとめる')}${ck('rc','比率を文字の色で分ける（コピーすると文字に色が付く。CSVは色なし）')}
+ ${ck('x','お知らせ・利用上の注意もページにする（ZIPのみ）')}${ck('p','出演者')}${ck('q','画質')}${ck('n','メモ')}${ck('k','収録内容（作品の下にぶら下げて表示）')}${ck('l','共有リンク（Notionを他人に共有する場合は注意）')}${ck('ln','リンクがある作品だけにする')}${ck('tg','ジャンル→作品→収録内容をトグルでまとめる')}${ck('rc','比率を文字の色で分ける（コピーすると文字に色が付く。CSVは色なし）')}
  <div id="nxe"></div>
  <textarea id="nxo" readonly style="width:100%;min-height:36vh;margin-top:8px;font-size:12px;line-height:1.5"></textarea><p class="hint" id="nxc"></p>
  <div class="row"><button class="on" data-a="nxcp">コピー</button><button data-a="nxdl">ファイルで保存</button></div>
